@@ -4,6 +4,7 @@ import CimeaBadge from "../components/CimeaBadge.jsx";
 import verification from "../assets/verification.png";
 import certificates from "../data/certificates.json";
 import Logo from "../assets/Logo.svg";
+import InfoIcon from "../assets/info.svg";
 
 const VerifyPage = () => {
   // Extract unique ID from URL (e.g., ad5db03b-127e-4e87-b85a-e79fa0aaab0e)
@@ -35,12 +36,12 @@ const VerifyPage = () => {
   return (
     <div className="mx-12">
       <div className="bg-white rounded-xl border border-solid border-black w-full max-w-7xl overflow-hidden">
-        <div className="flex flex-col md:flex-row items-center p-6 gap-8">
-          <div className="flex-1 m-0 p-0">
+        <div className="flex flex-col md:flex-row items-start justify-center p-6 gap-8">
+          <div className="flex-1 items-start justify-center m-0 p-0">
             <h6 className="text-[26px] font-bold text-black mb-2">
               CIMEA Fast Verification
             </h6>
-            <p className="text-[13px] tracking-normal leading-none font-normal text-black">
+            <p className="text-[13px] tracking-normal leading-[1.2] font-normal text-black">
               In this tool you can check if your certificate is true and
               compliant with the data that CIMEA has saved in his security
               systems. You will have three levels of verification: the first one
@@ -80,28 +81,15 @@ const VerifyPage = () => {
 function Section1({ certificate }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
-      <div className="relative pt-4 bottom-4 right-8">
+      <div className="relative pt-4 bottom-4 right-[30px]">
         <CimeaBadge text="Attestato di Verifica" number={1} />
       </div>
 
       {/* Info Text */}
-      <div className="flex  flex-wrap bg-gray-100 p-2 rounded-md mb-5 text-[13px] text-black">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6 ml-2"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
+      <div className="flex min-h-8 flex-row items-center justify-center bg-gray-100 p-2 rounded-md mb-5 text-[13px] text-black">
+        <img src={InfoIcon} alt="Info Icon" className="h-6 w-6 mr-2" />
 
-        <p className="text-[13px] font-normal ">
+        <p className="text-[13px] leading-[1.2] font-normal  ">
           In this section it is possible to check that the metadata displayed in
           the Statement are the same that CIMEA has saved in its Fast
           Verification system.
@@ -198,36 +186,32 @@ function Section1({ certificate }) {
 function Section2() {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
-      <div className="relative pt-4 bottom-4 right-8">
+      <div className="relative pt-4 bottom-4 right-[30px]">
         <CimeaBadge text="Verify your PDF Statement" number={2} />
       </div>
 
       {/* Info Text */}
-      <div className="bg-gray-100 p-3 rounded-md mb-5 text-[13px] text-gray-700">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6 ml-2"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      <div className="bg-gray-100 p-3 rounded-md mb-5 leading-[1.2] text-[13px] text-black">
+        <div className="flex items-start">
+          <img
+            src={InfoIcon}
+            alt="Info Icon"
+            className="h-6 w-6 mr-2 flex-shrink-0"
           />
-        </svg>
-        <p>
-          In this section it is possible to proceed with the manual verification
-          of the PDF Statement, by inserting it in the field below. The Fast
-          Verification system will check that the metadata are correct and
-          identical to the Statement issued by CIMEA in the first place.
-        </p>
-        <p className="mt-2">
-          Please note that here it is possible to insert only the original
-          Statement issued by CIMEA through Diplome.
-        </p>
+          <div>
+            <p>
+              In this section it is possible to proceed with the manual
+              verification of the PDF Statement, by inserting it in the field
+              below. The Fast Verification system will check that the metadata
+              are correct and identical to the Statement issued by CIMEA in the
+              first place.
+            </p>
+            <p className="mt-2">
+              Please note that here it is possible to insert only the original
+              Statement issued by CIMEA through Diplome.
+            </p>
+          </div>
+        </div>
       </div>
 
       {/* Upload Area */}
@@ -239,19 +223,19 @@ function Section2() {
           <div className="flex gap-2">
             <input
               type="file"
-              className="flex-1  border border-gray-300 rounded-md px-3 py-2 text-black text-[13px] font-normal"
+              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-black text-[13px] font-normal"
               readOnly
             />
             <button className="bg-black text-white px-4 py-2 rounded-md text-[13px] font-bold hover:bg-gray-800">
               Upload
             </button>
           </div>
-          <p className="text-[13px] text-black mt-1">
+          <p className="text-[11px] pl-4 font-normal text-black mt-1">
             Accepted file formats: .pdf.
           </p>
         </div>
 
-        <button className="bg-lime-300 disabled: text-black text-[13px] font-bold px-6 py-2 rounded-md hover:bg-lime-400 mx-auto block">
+        <button className="bg-lime-300 disabled:opacity-50 text-black text-[13px] font-bold px-6 py-2 rounded-md hover:bg-lime-400 mx-auto block">
           Check
         </button>
       </div>
@@ -263,47 +247,42 @@ function Section2() {
 function Section3({ certificate }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
-      <div className="relative pt-4 bottom-4 right-8">
+      <div className="relative pt-4 bottom-4 right-[30px]">
         <CimeaBadge text="ACIMEA Diplome Chain" number={3} />
       </div>
 
       {/* Info Text */}
-      <div className="bg-gray-100 p-3 rounded-md mb-5 text-[13px] text-gray-700">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6 ml-2"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+      <div className="bg-gray-100 p-3 rounded-md mb-5 leading-[1.2] text-[13px] text-black">
+        <div className="flex items-start">
+          <img
+            src={InfoIcon}
+            alt="Info Icon"
+            className="h-6 w-6 mr-2 flex-shrink-0"
           />
-        </svg>
-        <p>
-          This section provides access to the Certification Authority that
-          issued the Statement and indicates the date on which the original
-          Statement was published on the blockchain.
-        </p>
-        <p className="mt-2">
-          Furthermore, by using the button below, it is possible to view the
-          transaction hash within the CIMEA Diplome Chain, serving as proof of
-          the uniqueness of the Statement.
-        </p>
+          <div>
+            <p>
+              This section provides access to the Certification Authority that
+              issued the Statement and indicates the date on which the original
+              Statement was published on the blockchain.
+            </p>
+            <p className="mt-2">
+              Furthermore, by using the button below, it is possible to view the
+              transaction hash within the CIMEA Diplome Chain, serving as proof
+              of the uniqueness of the Statement.
+            </p>
+          </div>
+        </div>
       </div>
       {/* Metadata Grid */}
       <div className="grid grid-cols-2 gap-4 mb-5 text-[13px]">
         <div>
-          <p className="text-black uppercase ttext-[13px] font-normal">
+          <p className="text-black uppercase text-[13px] font-normal">
             Certificate Authority
           </p>
           <p className="font-bold text-black">CIMEA</p>
         </div>
         <div>
-          <p className="text-black uppercase ttext-[13px] font-normal">
+          <p className="text-black uppercase text-[13px] font-normal">
             Certificate Published At
           </p>
           <p className="font-bold text-black">
@@ -316,7 +295,7 @@ function Section3({ certificate }) {
         onClick={() =>
           window.open(
             "https://cimea-diplome-chain.it/tx/0xdfdf5df35b8c136116f2bd40f72bb00e788f7893b31f60ffe5111689529c3fd2",
-            "_blank",
+            "_blank"
           )
         }
         className="bg-[#D0EF82] text-black text-[13px] font-bold px-6 py-2 rounded-md mx-auto flex items-center justify-center gap-2"

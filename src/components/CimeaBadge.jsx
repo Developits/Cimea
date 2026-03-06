@@ -2,10 +2,10 @@ import React from "react";
 
 export default function CimeaBadge({ text, number }) {
   return (
-    <div className="relative inline-flex h-8 items-center bg-lime-300 text-black text-xl font-bold px-2 py-2 rounded-full rounded-bl-none">
+    <div className="relative inline-flex w-2/3 h-8 items-center bg-lime-300 text-black text-xl font-bold px-12 py-2 rounded-xl rounded-bl-none">
       <div
         className="absolute bottom-0 left-0 w-0 h-0
-                 border-t-12 border-l-16
+                 border-t-6 border-l-10
              border-t-black border-l-transparent
                    translate-y-full"
       ></div>
