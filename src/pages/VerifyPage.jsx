@@ -183,7 +183,127 @@ function Section1({ certificate }) {
 }
 
 // Section 2: PDF Upload (unchanged from your original)
+// Section 2: PDF Upload with metadata extraction
 function Section2() {
+  const [selectedFile, setSelectedFile] = React.useState(null);
+  const [error, setError] = React.useState("");
+  const [isExtracting, setIsExtracting] = React.useState(false);
+  const fileInputRef = React.useRef(null);
+
+  const handleFileChange = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+
+      // Reset error
+      setError("");
+
+      // Validate file type
+      if (file.type !== "application/pdf") {
+        setError("Please upload only PDF files.");
+        setSelectedFile(null);
+        return;
+      }
+
+      // Validate file size (5MB limit)
+      const maxSize = 5 * 1024 * 1024; // 5MB
+      if (file.size > maxSize) {
+        setError("File size must be less than 5MB.");
+        setSelectedFile(null);
+        return;
+      }
+
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Handle cancel button click
+  const handleCancelClick = (e) => {
+    e.stopPropagation(); // Prevent triggering the parent div's onClick
+    setSelectedFile(null);
+    setError("");
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""; // Clear the input
+    }
+  };
+
+  // Extract PDF metadata
+  const extractPDFMetadata = async (file) => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        try {
+          const arrayBuffer = e.target.result;
+          const uint8Array = new Uint8Array(arrayBuffer);
+          const text = new TextDecoder("utf-8").decode(uint8Array);
+
+          // Extract metadata from PDF (basic extraction)
+          const metadata = {
+            fileName: file.name,
+            fileSize: file.size,
+            fileType: file.type,
+            lastModified: new Date(file.lastModified).toISOString(),
+            // Extract PDF info if available
+            title: extractPDFField(text, "/Title"),
+            author: extractPDFField(text, "/Author"),
+            subject: extractPDFField(text, "/Subject"),
+            keywords: extractPDFField(text, "/Keywords"),
+            creator: extractPDFField(text, "/Creator"),
+            producer: extractPDFField(text, "/Producer"),
+            creationDate: extractPDFField(text, "/CreationDate"),
+            modDate: extractPDFField(text, "/ModDate"),
+          };
+
+          resolve(metadata);
+        } catch (error) {
+          reject(error);
+        }
+      };
+
+      reader.onerror = () => reject(new Error("Failed to read file"));
+      reader.readAsArrayBuffer(file);
+    });
+  };
+
+  // Helper function to extract PDF fields
+  const extractPDFField = (text, field) => {
+    const regex = new RegExp(`${field}\\(([^)]+)\\)`, "i");
+    const match = text.match(regex);
+    return match ? match[1] : null;
+  };
+
+  // Handle check button click
+  const handleCheckClick = async () => {
+    if (selectedFile) {
+      try {
+        setIsExtracting(true);
+        setError("");
+
+        const metadata = await extractPDFMetadata(selectedFile);
+        console.log("PDF Metadata:", metadata);
+
+        // You can also display the metadata or process it further
+        alert(
+          `✅ PDF metadata extracted successfully! Check the console for details (F12 → Console tab).`
+        );
+
+        // Optional: You could compare with certificate data here
+        // console.log('Certificate data:', certificate);
+      } catch (error) {
+        console.error("Error extracting PDF metadata:", error);
+        setError(
+          "Failed to extract PDF metadata. The file might be corrupted or not a valid PDF."
+        );
+      } finally {
+        setIsExtracting(false);
+      }
+    }
+  };
+
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
       <div className="relative pt-4 bottom-4 right-[30px]">
@@ -222,21 +342,59 @@ function Section2() {
           </label>
           <div className="flex gap-2">
             <input
+              ref={fileInputRef}
               type="file"
-              className="flex-1 border border-gray-300 rounded-md px-3 py-2 text-black text-[13px] font-normal"
-              readOnly
+              accept=".pdf"
+              className="hidden"
+              onChange={handleFileChange}
             />
-            <button className="bg-black text-white px-4 py-2 rounded-md text-[13px] font-bold hover:bg-gray-800">
-              Upload
+            <div className="relative flex-1">
+              <div
+                className="w-full border border-gray-300 rounded-md px-3 py-2 text-black text-[13px] font-normal cursor-pointer hover:border-black pr-10 truncate"
+                onClick={handleUploadClick}
+              >
+                {selectedFile ? selectedFile.name : "⠀"}
+              </div>
+              {selectedFile && (
+                <button
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full hover:bg-gray-100"
+                  onClick={handleCancelClick}
+                  title="Remove file"
+                  type="button"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <button
+              className="bg-black text-white px-4 py-2 rounded-md text-[13px] font-bold hover:bg-gray-800 cursor-pointer whitespace-nowrap"
+              onClick={handleUploadClick}
+              type="button"
+            >
+              Browse
             </button>
           </div>
           <p className="text-[11px] pl-4 font-normal text-black mt-1">
-            Accepted file formats: .pdf.
+            Accepted file formats: .pdf
           </p>
+          {error && (
+            <p className="text-[11px] pl-4 font-normal text-red-500 mt-1">
+              {error}
+            </p>
+          )}
         </div>
 
-        <button className="bg-lime-300 disabled:opacity-50 text-black text-[13px] font-bold px-6 py-2 rounded-md hover:bg-lime-400 mx-auto block">
-          Check
+        <button
+          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block min-w-[120px] ${
+            selectedFile && !isExtracting
+              ? "bg-[#d8f492] text-black hover:bg-[#c0e07a] cursor-pointer"
+              : "bg-[#d8f492] text-black opacity-50 cursor-not-allowed"
+          }`}
+          disabled={!selectedFile || isExtracting}
+          onClick={handleCheckClick}
+          type="button"
+        >
+          {isExtracting ? "Extracting..." : "Check"}
         </button>
       </div>
     </div>
@@ -292,12 +450,11 @@ function Section3({ certificate }) {
       </div>
       {/* Action Button */}
       <button
-        onClick={() =>
-          window.open(
-            "https://cimea-diplome-chain.it/tx/0xdfdf5df35b8c136116f2bd40f72bb00e788f7893b31f60ffe5111689529c3fd2",
-            "_blank"
-          )
-        }
+        onClick={() => {
+          const url =
+            "https://cimea-diplome-chain.it/tx/0xdfdf5df35b8c136116f2bd40f72bb00e788f7893b31f60ffe5111689529c3fd2";
+          window.open(url, "_blank", "noopener,noreferrer");
+        }}
         className="bg-[#D0EF82] text-black text-[13px] font-bold px-6 py-2 rounded-md mx-auto flex items-center justify-center gap-2"
       >
         Transaction hash <img className="h-4" src={Logo} alt="" />
