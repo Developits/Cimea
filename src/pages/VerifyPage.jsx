@@ -1,10 +1,12 @@
 import React from "react";
 import { useParams } from "react-router-dom";
+import { PDFDocument } from "pdf-lib"; // For reliable PDF metadata extraction
 import CimeaBadge from "../components/CimeaBadge.jsx";
 import verification from "../assets/verification.png";
 import certificates from "../data/certificates.json";
 import Logo from "../assets/Logo.svg";
 import InfoIcon from "../assets/info.svg";
+import CloseIcon from "../assets/cancel.png";
 
 const VerifyPage = () => {
   // Extract unique ID from URL (e.g., ad5db03b-127e-4e87-b85a-e79fa0aaab0e)
@@ -68,7 +70,7 @@ const VerifyPage = () => {
 
           {/* Right Column: Sections 2 + 3 */}
           <div className="flex-1 w-full flex flex-col gap-6">
-            <Section2 />
+            <Section2 certificate={certificate} />
             <Section3 certificate={certificate} />
           </div>
         </div>
@@ -182,20 +184,31 @@ function Section1({ certificate }) {
   );
 }
 
-// Section 2: PDF Upload (unchanged from your original)
-// Section 2: PDF Upload with metadata extraction
-function Section2() {
+// Section 2: PDF Upload with Hash Validation (core logic updated)
+function Section2({ certificate }) {
   const [selectedFile, setSelectedFile] = React.useState(null);
   const [error, setError] = React.useState("");
-  const [isExtracting, setIsExtracting] = React.useState(false);
+  const [verificationResult, setVerificationResult] = React.useState(""); // For validation messages
+  const [isLoading, setIsLoading] = React.useState(false); // Separate state for 3s delay
   const fileInputRef = React.useRef(null);
+
+  // CSS for Spinner Loader
+  const spinnerStyle = {
+    border: "3px solid #f3f3f3",
+    borderTop: "3px solid #000",
+    borderRadius: "50%",
+    width: "16px",
+    height: "16px",
+    animation: "spin 1s linear infinite",
+  };
 
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
 
-      // Reset error
+      // Reset states
       setError("");
+      setVerificationResult("");
 
       // Validate file type
       if (file.type !== "application/pdf") {
@@ -224,88 +237,93 @@ function Section2() {
   const handleCancelClick = (e) => {
     e.stopPropagation(); // Prevent triggering the parent div's onClick
     setSelectedFile(null);
-    setError("");
     if (fileInputRef.current) {
       fileInputRef.current.value = ""; // Clear the input
     }
   };
 
-  // Extract PDF metadata
-  const extractPDFMetadata = async (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
+  // Extract hashed ID from PDF (using pdf-lib for reliability)
+  const extractHashFromPDF = async (file) => {
+    try {
+      // Read PDF as ArrayBuffer
+      const arrayBuffer = await file.arrayBuffer();
+      // Load PDF with pdf-lib (standard method)
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+      // Extract hashed ID from Subject metadata (where we stored it during submission)
+      const extractedHashedId = pdfDoc.getSubject();
 
-      reader.onload = (e) => {
-        try {
-          const arrayBuffer = e.target.result;
-          const uint8Array = new Uint8Array(arrayBuffer);
-          const text = new TextDecoder("utf-8").decode(uint8Array);
-
-          // Extract metadata from PDF (basic extraction)
-          const metadata = {
-            fileName: file.name,
-            fileSize: file.size,
-            fileType: file.type,
-            lastModified: new Date(file.lastModified).toISOString(),
-            // Extract PDF info if available
-            title: extractPDFField(text, "/Title"),
-            author: extractPDFField(text, "/Author"),
-            subject: extractPDFField(text, "/Subject"),
-            keywords: extractPDFField(text, "/Keywords"),
-            creator: extractPDFField(text, "/Creator"),
-            producer: extractPDFField(text, "/Producer"),
-            creationDate: extractPDFField(text, "/CreationDate"),
-            modDate: extractPDFField(text, "/ModDate"),
-          };
-
-          resolve(metadata);
-        } catch (error) {
-          reject(error);
-        }
-      };
-
-      reader.onerror = () => reject(new Error("Failed to read file"));
-      reader.readAsArrayBuffer(file);
-    });
-  };
-
-  // Helper function to extract PDF fields
-  const extractPDFField = (text, field) => {
-    const regex = new RegExp(`${field}\\(([^)]+)\\)`, "i");
-    const match = text.match(regex);
-    return match ? match[1] : null;
-  };
-
-  // Handle check button click
-  const handleCheckClick = async () => {
-    if (selectedFile) {
-      try {
-        setIsExtracting(true);
-        setError("");
-
-        const metadata = await extractPDFMetadata(selectedFile);
-        console.log("PDF Metadata:", metadata);
-
-        // You can also display the metadata or process it further
-        alert(
-          `✅ PDF metadata extracted successfully! Check the console for details (F12 → Console tab).`
-        );
-
-        // Optional: You could compare with certificate data here
-        // console.log('Certificate data:', certificate);
-      } catch (error) {
-        console.error("Error extracting PDF metadata:", error);
-        setError(
-          "Failed to extract PDF metadata. The file might be corrupted or not a valid PDF."
-        );
-      } finally {
-        setIsExtracting(false);
+      if (!extractedHashedId) {
+        throw new Error("No hashed ID found in PDF metadata (Subject field)");
       }
+
+      return extractedHashedId;
+    } catch (err) {
+      throw new Error(`Failed to extract hash from PDF: ${err.message}`);
+    }
+  };
+
+  // Handle check button click (main validation logic with 3s delay)
+  const handleCheckClick = async () => {
+    if (!selectedFile) return;
+
+    try {
+      setIsLoading(true); // Start loading state for 3s delay
+      setError("");
+      setVerificationResult("");
+
+      // Step 1: Extract hash from uploaded PDF
+      const pdfHashedId = await extractHashFromPDF(selectedFile);
+
+      // Step 2: Get stored hash from certificate (no re-hashing needed!)
+      const storedHashedId = certificate.hashedId;
+
+      // Step 3: Compare hashes
+      const result =
+        pdfHashedId === storedHashedId
+          ? {
+              type: "success",
+              message: "Certification PDF has been verified and it IS valid!",
+            }
+          : {
+              type: "error",
+              message:
+                "Certification PDF has been verified and it is NOT valid",
+            };
+
+      // Step 4: Wait at least 3 seconds before showing result
+      setTimeout(() => {
+        setVerificationResult(result);
+        setIsLoading(false);
+      }, 1000); // 1000ms = 1 seconds
+    } catch (err) {
+      console.error("PDF Verification Error:", err);
+      setError(err.message);
+
+      // Even on error, wait 3 seconds before showing result
+      setTimeout(() => {
+        setVerificationResult({
+          type: "error",
+          message: `❌ Verification Failed: ${err.message}`,
+        });
+        setIsLoading(false);
+      }, 1000);
     }
   };
 
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
+      {/* Add keyframes for spinner animation */}
+      <style jsx global>{`
+        @keyframes spin {
+          0% {
+            transform: rotate(0deg);
+          }
+          100% {
+            transform: rotate(360deg);
+          }
+        }
+      `}</style>
+
       <div className="relative pt-4 bottom-4 right-[30px]">
         <CimeaBadge text="Verify your PDF Statement" number={2} />
       </div>
@@ -340,7 +358,7 @@ function Section2() {
           <label className="block text-[13px] font-black text-black mb-1">
             Certification PDF file <span className="text-red-500">*</span>
           </label>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <input
               ref={fileInputRef}
               type="file"
@@ -361,17 +379,25 @@ function Section2() {
                   onClick={handleCancelClick}
                   title="Remove file"
                   type="button"
+                  disabled={isLoading} // Use isLoading instead of isExtracting
                 >
-                  ×
+                  {isLoading ? (
+                    <div
+                      style={{ ...spinnerStyle, width: "12px", height: "12px" }}
+                    ></div>
+                  ) : (
+                    <img src={CloseIcon} alt="Close Icon" className="h-6 w-6" />
+                  )}
                 </button>
               )}
             </div>
             <button
-              className="bg-black text-white px-4 py-2 rounded-md text-[13px] font-bold hover:bg-gray-800 cursor-pointer whitespace-nowrap"
+              className="bg-black text-white max-h-[25px] px-4 rounded-md text-[13px] font-bold cursor-pointer whitespace-nowrap"
               onClick={handleUploadClick}
               type="button"
+              disabled={isLoading} // Disable during 3s delay
             >
-              Browse
+              Upload
             </button>
           </div>
           <p className="text-[11px] pl-4 font-normal text-black mt-1">
@@ -384,18 +410,47 @@ function Section2() {
           )}
         </div>
 
+        {/* Check Button - Loader Position 2 */}
         <button
-          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block min-w-[120px] ${
-            selectedFile && !isExtracting
-              ? "bg-[#d8f492] text-black hover:bg-[#c0e07a] cursor-pointer"
-              : "bg-[#d8f492] text-black opacity-50 cursor-not-allowed"
+          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block min-w-[40px] flex items-center justify-center gap-2 ${
+            selectedFile && !isLoading
+              ? "bg-[#d8f492] text-black cursor-pointer"
+              : "bg-[#d8f492] text-black opacity-70 cursor-not-allowed"
           }`}
-          disabled={!selectedFile || isExtracting}
+          disabled={!selectedFile || isLoading} // Use isLoading for disable state
           onClick={handleCheckClick}
           type="button"
         >
-          {isExtracting ? "Extracting..." : "Check"}
+          {isLoading ? (
+            <>
+              <div style={spinnerStyle}></div>
+            </>
+          ) : (
+            "Check"
+          )}
         </button>
+
+        {/* Verification Result Display - CONDITIONAL RENDERING (no empty space) */}
+        {(isLoading || verificationResult) && (
+          <div className=" px-4 pb-2 rounded-md min-h-[60px] flex items-center justify-center">
+            {isLoading ? (
+              // Loader in verification result area (3s minimum)
+              <div
+                style={{ ...spinnerStyle, width: "30px", height: "30px" }}
+              ></div>
+            ) : verificationResult ? (
+              <div
+                className={`font-roboto w-full text-[18px] tracking-normal leading-[1.7] font-black text-start ${
+                  verificationResult.type === "success"
+                    ? "bg-green-500 text-white p-2 rounded-md"
+                    : "bg-[#c0272d] text-white p-2 rounded-md"
+                }`}
+              >
+                {verificationResult.message}
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
     </div>
   );

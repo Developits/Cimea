@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import CryptoJS from "crypto-js";
 import { PDFDocument } from "pdf-lib"; // Only standard import
 import { saveAs } from "file-saver";
+import certificates from "../data/certificates.json";
 
 const Homepage = () => {
   // Form state
@@ -246,10 +247,13 @@ const Homepage = () => {
           pdfSize: formData.pdfFile.size,
         };
 
-        // 5. Log data to console (for reference)
+        // 5. Add submission data to certificates array
+        certificates.push(submissionData);
+
+        // 6. Log data to console (for reference)
         console.log("=== Submission Data ===", submissionData);
 
-        // 6. Reset form (optional)
+        // 7. Reset form (optional)
         setFormData({
           referenceId: "",
           studentName: "",
@@ -305,7 +309,7 @@ const Homepage = () => {
                   name="referenceId"
                   value={formData.referenceId}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -318,7 +322,7 @@ const Homepage = () => {
                   name="studentName"
                   value={formData.studentName}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -332,7 +336,7 @@ const Homepage = () => {
                   value={formData.dateOfBirth}
                   onChange={handleChange}
                   placeholder="15/05/2000"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -346,7 +350,7 @@ const Homepage = () => {
                   value={formData.course}
                   onChange={handleChange}
                   placeholder="Bachelor of Business Administration"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -360,7 +364,7 @@ const Homepage = () => {
                   value={formData.major}
                   onChange={handleChange}
                   placeholder="Management Information System"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -374,7 +378,7 @@ const Homepage = () => {
                   value={formData.year}
                   onChange={handleChange}
                   placeholder="2023"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -388,7 +392,7 @@ const Homepage = () => {
                   value={formData.country}
                   onChange={handleChange}
                   placeholder="Bangladesh"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -402,7 +406,7 @@ const Homepage = () => {
                   value={formData.institution}
                   onChange={handleChange}
                   placeholder="American International University - Bangladesh"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -416,7 +420,7 @@ const Homepage = () => {
                   value={formData.sti}
                   onChange={handleChange}
                   placeholder="Riconosciuta"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -430,7 +434,7 @@ const Homepage = () => {
                   value={formData.qualification}
                   onChange={handleChange}
                   placeholder="Titolo professionalizzante"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -444,7 +448,7 @@ const Homepage = () => {
                   value={formData.duration}
                   onChange={handleChange}
                   placeholder="4 anni"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -461,7 +465,7 @@ const Homepage = () => {
                   name="key"
                   value={formData.key}
                   onChange={handleChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -473,7 +477,7 @@ const Homepage = () => {
                   type="file"
                   accept=".pdf"
                   onChange={handlePdfUpload}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -520,7 +524,7 @@ const Homepage = () => {
                   value={verificationInputs.verifyId}
                   onChange={handleVerificationChange}
                   placeholder="e.g., ad5db03b-127e-4e87-b85a-e79fa0aaab0e"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -533,7 +537,7 @@ const Homepage = () => {
                   name="verifyKey"
                   value={verificationInputs.verifyKey}
                   onChange={handleVerificationChange}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   required
                 />
               </div>
@@ -547,7 +551,7 @@ const Homepage = () => {
                 type="file"
                 accept=".pdf"
                 onChange={handleVerifyPdfUpload}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               />
             </div>
