@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import "./App.css";
-import Lock from "./assets/lock.svg";
+import Lock from "./assets/Lock.svg";
 import VerifyPage from "./pages/VerifyPage";
 import HomePage from "./pages/Homepage";
 
