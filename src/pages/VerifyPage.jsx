@@ -303,7 +303,7 @@ function Section2({ certificate }) {
       setTimeout(() => {
         setVerificationResult({
           type: "error",
-          message: `❌ Verification Failed: ${err.message}`,
+          message: "Certification PDF has been verified and it is NOT valid",
         });
         setIsLoading(false);
       }, 1000);

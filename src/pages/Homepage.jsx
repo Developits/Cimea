@@ -25,12 +25,6 @@ const Homepage = () => {
 
   // Error/verification state
   const [error, setError] = useState("");
-  const [verificationResult, setVerificationResult] = useState("");
-  const [verificationInputs, setVerificationInputs] = useState({
-    verifyPdf: null,
-    verifyId: "",
-    verifyKey: "",
-  });
 
   // Basic input handler
   const handleChange = (e) => {
@@ -58,21 +52,6 @@ const Homepage = () => {
 
     setFormData((prev) => ({ ...prev, pdfFile: file }));
     setError("");
-  };
-
-  // Verification input handlers
-  const handleVerificationChange = (e) => {
-    const { name, value } = e.target;
-    setVerificationInputs((prev) => ({ ...prev, [name]: value }));
-    setVerificationResult("");
-  };
-
-  const handleVerifyPdfUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setVerificationInputs((prev) => ({ ...prev, verifyPdf: file }));
-      setVerificationResult("");
-    }
   };
 
   // SHA-256 Hashing Function (core logic)
@@ -115,61 +94,6 @@ const Homepage = () => {
       setError(`PDF Processing Error: ${err.message}`);
       console.error("Full PDF Error:", err);
       return false;
-    }
-  };
-
-  // ✅ PDF Verification (Uses pdf-lib's STANDARD getSubject method)
-  const handleVerifyPdf = async (e) => {
-    e.preventDefault();
-    setVerificationResult("");
-
-    // Validate inputs
-    if (
-      !verificationInputs.verifyPdf ||
-      !verificationInputs.verifyId ||
-      !verificationInputs.verifyKey
-    ) {
-      setVerificationResult("Error: Please upload PDF and enter ID + Key!");
-      return;
-    }
-
-    try {
-      // Read verification PDF (browser-compatible)
-      const arrayBuffer = await verificationInputs.verifyPdf.arrayBuffer();
-      const pdfDoc = await PDFDocument.load(arrayBuffer);
-
-      // ✅ Extract hashed ID from STANDARD Subject metadata (as per your reference)
-      const extractedHashedId = pdfDoc.getSubject();
-
-      // Debug: Log all standard metadata (as per your reference code)
-      console.log("=== PDF Metadata (Verification) ===");
-      console.log("Author: ", pdfDoc.getAuthor());
-      console.log("Title: ", pdfDoc.getTitle());
-      console.log("Subject (Hashed ID): ", extractedHashedId);
-      console.log("Creation Date: ", pdfDoc.getCreationDate());
-      console.log("Page Count: ", pdfDoc.getPageCount());
-
-      // Check if hashed ID exists
-      if (!extractedHashedId) {
-        setVerificationResult("❌ No Encrypted ID found in PDF metadata!");
-        return;
-      }
-
-      // Re-generate hash with provided ID + Key
-      const reGeneratedHash = generateHash(
-        verificationInputs.verifyId,
-        verificationInputs.verifyKey
-      );
-
-      // Compare hashes
-      if (extractedHashedId === reGeneratedHash) {
-        setVerificationResult("✅ Success: PDF is ORIGINAL (hash match)!");
-      } else {
-        setVerificationResult("❌ Failure: PDF is TAMPERED (hash mismatch)!");
-      }
-    } catch (err) {
-      setVerificationResult(`Verification Error: ${err.message}`);
-      console.error("Verification Error:", err);
     }
   };
 
@@ -282,10 +206,10 @@ const Homepage = () => {
 
   // UI Render
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-8">
+    <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
         {/* Submission Form Section */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+        <div className=" bg-gray-50 rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
             Student Information Form
           </h2>
@@ -489,78 +413,6 @@ const Homepage = () => {
               className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
             >
               Submit & Download Modified PDF
-            </button>
-          </form>
-        </div>
-
-        {/* PDF Verification Section */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            Verify PDF Authenticity
-          </h2>
-
-          {/* Verification Result */}
-          {verificationResult && (
-            <div
-              className={`p-3 rounded-md mb-4 ${
-                verificationResult.includes("✅")
-                  ? "bg-green-100 text-green-700"
-                  : "bg-red-100 text-red-700"
-              }`}
-            >
-              {verificationResult}
-            </div>
-          )}
-
-          <form onSubmit={handleVerifyPdf} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Original ID (from Console)
-                </label>
-                <input
-                  type="text"
-                  name="verifyId"
-                  value={verificationInputs.verifyId}
-                  onChange={handleVerificationChange}
-                  placeholder="e.g., ad5db03b-127e-4e87-b85a-e79fa0aaab0e"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Encryption Key (from Submission)
-                </label>
-                <input
-                  type="text"
-                  name="verifyKey"
-                  value={verificationInputs.verifyKey}
-                  onChange={handleVerificationChange}
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Upload PDF to Verify
-              </label>
-              <input
-                type="file"
-                accept=".pdf"
-                onChange={handleVerifyPdfUpload}
-                className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors"
-            >
-              Verify PDF
             </button>
           </form>
         </div>
