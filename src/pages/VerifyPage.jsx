@@ -36,7 +36,7 @@ const VerifyPage = () => {
 
   // Render your custom page with dynamic data
   return (
-    <div className="mx-12">
+    <div className="mx-12 pt-12">
       <div className="bg-white rounded-xl border border-solid border-black w-full max-w-7xl overflow-hidden">
         <div className="flex flex-col md:flex-row items-start justify-center p-6 gap-8">
           <div className="flex-1 items-start justify-center m-0 p-0">
@@ -187,7 +187,6 @@ function Section1({ certificate }) {
 // Section 2: PDF Upload with Hash Validation (core logic updated)
 function Section2({ certificate }) {
   const [selectedFile, setSelectedFile] = React.useState(null);
-  const [error, setError] = React.useState("");
   const [verificationResult, setVerificationResult] = React.useState(""); // For validation messages
   const [isLoading, setIsLoading] = React.useState(false); // Separate state for 3s delay
   const fileInputRef = React.useRef(null);
@@ -207,12 +206,10 @@ function Section2({ certificate }) {
       const file = e.target.files[0];
 
       // Reset states
-      setError("");
       setVerificationResult("");
 
       // Validate file type
       if (file.type !== "application/pdf") {
-        setError("Please upload only PDF files.");
         setSelectedFile(null);
         return;
       }
@@ -220,7 +217,6 @@ function Section2({ certificate }) {
       // Validate file size (5MB limit)
       const maxSize = 5 * 1024 * 1024; // 5MB
       if (file.size > maxSize) {
-        setError("File size must be less than 5MB.");
         setSelectedFile(null);
         return;
       }
@@ -268,7 +264,6 @@ function Section2({ certificate }) {
 
     try {
       setIsLoading(true); // Start loading state for 3s delay
-      setError("");
       setVerificationResult("");
 
       // Step 1: Extract hash from uploaded PDF
@@ -297,7 +292,6 @@ function Section2({ certificate }) {
       }, 1000); // 1000ms = 1 seconds
     } catch (err) {
       console.error("PDF Verification Error:", err);
-      setError(err.message);
 
       // Even on error, wait 3 seconds before showing result
       setTimeout(() => {
@@ -403,11 +397,6 @@ function Section2({ certificate }) {
           <p className="text-[11px] pl-4 font-normal text-black mt-1">
             Accepted file formats: .pdf
           </p>
-          {error && (
-            <p className="text-[11px] pl-4 font-normal text-red-500 mt-1">
-              {error}
-            </p>
-          )}
         </div>
 
         {/* Check Button - Loader Position 2 */}
