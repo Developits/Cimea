@@ -6,7 +6,7 @@ import HomePage from "./pages/Homepage";
 
 function App() {
   return (
-    <div className="flex flex-col h-screen mt-12">
+    <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto pb-24">
         <Routes>
           <Route path="/verify/:uniqueId" element={<VerifyPage />} />
