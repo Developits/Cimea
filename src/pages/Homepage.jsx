@@ -492,7 +492,7 @@ const Homepage = () => {
 
       {showModal && submittedData && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white max-w-4xl mx-auto rounded-lg shadow-xl w-full p-6">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-green-600 text-center mb-4">
               ✅ Submission Successful
             </h3>
@@ -553,7 +553,7 @@ const Homepage = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-lg shadow-md p-6 mt-8 border">
+      <div className="bg-white max-w-4xl mx-auto rounded-lg shadow-md p-6 mt-8 border">
         <h3 className="text-lg font-bold text-gray-800 mb-4">
           Embed Hash into PDF & Download
         </h3>
