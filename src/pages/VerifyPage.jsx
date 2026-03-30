@@ -582,7 +582,7 @@ function Section3({ certificate }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
       <div className="relative pt-4 bottom-4 right-7.5">
-        <CimeaBadge text="ACIMEA Diplome Chain" number={3} />
+        <CimeaBadge text="CIMEA Diplome Chain" number={3} />
       </div>
 
       {/* Info Text */}
