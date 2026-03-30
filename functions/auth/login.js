@@ -1,4 +1,4 @@
-import { compare } from "bcryptjs";
+import { compare } from "https://esm.sh/bcryptjs";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -24,6 +24,9 @@ export async function onRequest(context) {
   }
 
   return new Response(JSON.stringify({ success: true }), {
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Access-Control-Allow-Origin": "*",
+    },
   });
 }
