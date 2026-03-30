@@ -81,7 +81,11 @@ const VerifyPage = () => {
             <p className="text-[13px] tracking-normal leading-[1.2] font-normal text-black">
               In this tool you can check if your certificate is true and
               compliant with the data that CIMEA has saved in his security
-              systems.
+              systems. You will have three levels of verification: the first one
+              is a manual check between the certificate data and the
+              informations in this page, the second is an automatic check of the
+              PDF file and the third one is the transaction hash created in our
+              blockchain.
             </p>
           </div>
           <div className="h-30">
@@ -452,13 +456,13 @@ function Section3({ certificate }) {
 
       <div className="grid grid-cols-2 gap-4 mb-5 text-[13px]">
         <div>
-          <p className="uppercase text-[13px] font-normal">
+          <p className="uppercase text-black text-[13px] font-normal">
             Certificate Authority
           </p>
-          <p className="font-bold">CIMEA</p>
+          <p className="font-bold text-black">CIMEA</p>
         </div>
         <div>
-          <p className="uppercase text-[13px] font-normal">
+          <p className="uppercase text-black text-[13px] font-normal">
             Certificate Published At
           </p>
           <p className="font-bold">{certificate.submittedAt}</p>

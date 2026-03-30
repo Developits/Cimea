@@ -1,5 +1,4 @@
 import { useState } from "react";
-import CryptoJS from "crypto-js";
 import { PDFDocument } from "pdf-lib";
 
 const Homepage = () => {
@@ -470,34 +469,61 @@ const Homepage = () => {
         </div>
       </div>
 
-      {/* SUCCESS MODAL WITH FULL SUBMISSION DATA */}
       {showModal && submittedData && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-green-600">
-                ✅ Submission Successful!
-              </h3>
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-green-600 text-center mb-4">
+              ✅ Submission Successful
+            </h3>
+
+            {/* Hash ID with Copy */}
+            <div className="mb-4">
+              <p className="font-semibold text-gray-700 mb-1">Hashed ID:</p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={submittedData.hashedId}
+                  readOnly
+                  className="flex-1 p-2 bg-gray-100 rounded border text-xs"
+                />
+                <button
+                  onClick={() =>
+                    navigator.clipboard.writeText(submittedData.hashedId)
+                  }
+                  className="bg-blue-600 text-white px-3 py-2 rounded text-xs"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
-            <div className="relative bg-gray-100 p-4 rounded-md overflow-x-auto">
-              <pre className="text-sm text-gray-800 whitespace-pre-wrap">
-                {JSON.stringify(submittedData, null, 2)}
-              </pre>
-              <button
-                onClick={() =>
-                  navigator.clipboard.writeText(
-                    JSON.stringify(submittedData, null, 2),
-                  )
-                }
-                className="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded hover:bg-blue-700"
-              >
-                Copy
-              </button>
+
+            {/* Verification Link with Copy */}
+            <div className="mb-6">
+              <p className="font-semibold text-gray-700 mb-1">
+                Verification Link:
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={submittedData.verifyUrl}
+                  readOnly
+                  className="flex-1 p-2 bg-gray-100 rounded border text-xs"
+                />
+                <button
+                  onClick={() =>
+                    navigator.clipboard.writeText(submittedData.verifyUrl)
+                  }
+                  className="bg-blue-600 text-white px-3 py-2 rounded text-xs"
+                >
+                  Copy
+                </button>
+              </div>
             </div>
-            <div className="mt-6 text-right">
+
+            <div className="text-center">
               <button
                 onClick={closeModal}
-                className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
+                className="bg-blue-600 text-white px-5 py-2 rounded-md hover:bg-blue-700"
               >
                 Close
               </button>
@@ -505,6 +531,81 @@ const Homepage = () => {
           </div>
         </div>
       )}
+
+      {/* ==========================
+    PDF HASH EMBED & DOWNLOAD SECTION
+========================== */}
+      <div className="bg-white rounded-lg shadow-md p-6 mt-8 border">
+        <h3 className="text-lg font-bold text-gray-800 mb-4">
+          Embed Hash into PDF & Download
+        </h3>
+
+        <div className="space-y-4">
+          {/* Hash Input */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Paste Hashed ID
+            </label>
+            <input
+              type="text"
+              id="pdfHash"
+              placeholder="Paste generated hash here"
+              className="w-full px-3 py-2 border rounded-md text-black"
+            />
+          </div>
+
+          {/* PDF Upload */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Upload Original PDF
+            </label>
+            <input
+              type="file"
+              id="pdfFile"
+              accept=".pdf"
+              className="w-full text-black px-3 py-2 border rounded-md"
+            />
+          </div>
+
+          {/* Generate & Download Button */}
+          <button
+            onClick={async () => {
+              const hash = document.getElementById("pdfHash").value;
+              const file = document.getElementById("pdfFile").files?.[0];
+
+              if (!hash || !file) {
+                alert("Please paste hash and upload PDF first!");
+                return;
+              }
+
+              try {
+                // Load PDF with pdf-lib
+                const arrayBuffer = await file.arrayBuffer();
+                const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+                // Embed hash into PDF Subject metadata
+                pdfDoc.setSubject(hash);
+
+                // Save modified PDF
+                const pdfBytes = await pdfDoc.save();
+                const blob = new Blob([pdfBytes], { type: "application/pdf" });
+
+                // Download file
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "Modified_Certificate.pdf";
+                link.click();
+              } catch (err) {
+                console.error(err);
+                alert("Failed to process PDF");
+              }
+            }}
+            className="w-full bg-green-600 text-white py-3 px-4 rounded-md hover:bg-green-700 transition-colors"
+          >
+            Embed Hash & Download Modified PDF
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
