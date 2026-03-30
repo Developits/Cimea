@@ -3,20 +3,32 @@ import "./App.css";
 import Lock from "./assets/Lock.svg";
 import VerifyPage from "./pages/VerifyPage";
 import HomePage from "./pages/Homepage";
-import PDFAnalyzer from "./pages/PDFAnalyzer";
+import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute"; // ✅
 
 function App() {
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 overflow-y-auto pb-24">
         <Routes>
+          {/* 🔓 PUBLIC */}
           <Route path="/verify/:uniqueId" element={<VerifyPage />} />
-          <Route path="/pdf" element={< PDFAnalyzer/>} />
-          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* 🔐 PROTECTED */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </div>
+
       <div className="bg-white border border-[#CDCDCD] border-opacity-80 fixed top-[70%] right-0 rounded-md rounded-br-none rounded-tr-none">
-        <img src={Lock} alt="Lock icon" className="w-[38px] h-[38px]" />
+        <img src={Lock} alt="Lock icon" className="w-9.5 h-9.5" />
       </div>
 
       <footer className="footer sm:footer-horizontal fixed bottom-0 bg-[#F0F0F0] text-black p-4 w-full z-10">
