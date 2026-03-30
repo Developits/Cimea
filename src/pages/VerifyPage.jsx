@@ -465,7 +465,7 @@ function Section3({ certificate }) {
           <p className="uppercase text-black text-[13px] font-normal">
             Certificate Published At
           </p>
-          <p className="font-bold">{certificate.submittedAt}</p>
+          <p className="text-black font-bold">{certificate.submittedAt}</p>
         </div>
       </div>
 

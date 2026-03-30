@@ -442,7 +442,7 @@ const Homepage = () => {
                 )}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    submittedAt (DD/MM/YYYY){" "}
+                    submittedAt (DD/MM/YYYY HH:MM){" "}
                     <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -450,7 +450,7 @@ const Homepage = () => {
                     name="submittedAt"
                     value={formData.submittedAt}
                     onChange={handleChange}
-                    placeholder="15/05/2000"
+                    placeholder="15/05/2000 17:30"
                     className="w-full text-black px-3 py-2 border rounded-md"
                     required
                   />
@@ -478,13 +478,13 @@ const Homepage = () => {
 
             {/* Hash ID with Copy */}
             <div className="mb-4">
-              <p className="font-semibold text-gray-700 mb-1">Hashed ID:</p>
+              <p className="font-semibold text-black mb-1">Hashed ID:</p>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={submittedData.hashedId}
                   readOnly
-                  className="flex-1 p-2 bg-gray-100 rounded border text-xs"
+                  className="flex-1 p-2 bg-gray-100 text-black rounded border text-xs"
                 />
                 <button
                   onClick={() =>
@@ -507,7 +507,7 @@ const Homepage = () => {
                   type="text"
                   value={submittedData.verifyUrl}
                   readOnly
-                  className="flex-1 p-2 bg-gray-100 rounded border text-xs"
+                  className="flex-1 p-2 bg-gray-100 text-black rounded border text-xs"
                 />
                 <button
                   onClick={() =>
@@ -532,9 +532,6 @@ const Homepage = () => {
         </div>
       )}
 
-      {/* ==========================
-    PDF HASH EMBED & DOWNLOAD SECTION
-========================== */}
       <div className="bg-white rounded-lg shadow-md p-6 mt-8 border">
         <h3 className="text-lg font-bold text-gray-800 mb-4">
           Embed Hash into PDF & Download
