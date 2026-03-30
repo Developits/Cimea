@@ -80,105 +80,237 @@ const VerifyPage = () => {
 };
 
 // Section 1: Dynamic Student Data (matches your JSON fields)
+// function Section1({ certificate }) {
+//   return (
+//     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
+//       <div className="relative pt-4 bottom-4 right-[30px]">
+//         <CimeaBadge text="Attestato di Verifica" number={1} />
+//       </div>
+
+//       {/* Info Text */}
+//       <div className="flex min-h-8 flex-row items-center justify-center bg-gray-100 p-2 rounded-md mb-5 text-[13px] text-black">
+//         <img src={InfoIcon} alt="Info Icon" className="h-6 w-6 mr-2" />
+
+//         <p className="text-[13px] leading-[1.2] font-normal  ">
+//           In this section it is possible to check that the metadata displayed in
+//           the Statement are the same that CIMEA has saved in its Fast
+//           Verification system.
+//         </p>
+//       </div>
+
+//       {/* Dynamic Metadata Grid (pulled from JSON) */}
+//       <div className="space-y-4 text-black text-[13px] ">
+//         {/* Reference ID (handles space in JSON key: "reference id") */}
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Reference ID
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate["reference id"]}</p>
+//         </div>
+
+//         <div className="grid grid-cols-2 gap-4">
+//           <div>
+//             <p className="text-black uppercase text-[13px] font-normal">
+//               Name of the Holder
+//             </p>
+//             <p className="font-bold text-[13px]">{certificate.studentName}</p>
+//           </div>
+//           <div>
+//             <p className="text-black uppercase text-[13px] font-normal">
+//               Date of Birth
+//             </p>
+//             <p className="font-bold text-[13px]">{certificate.dateOfBirth}</p>
+//           </div>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Name of the Qualification
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.course}</p>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Major / Specialization
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.major}</p>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Awarding Year
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.year}</p>
+//         </div>
+
+//         <div className="grid grid-cols-2 gap-4">
+//           <div>
+//             <p className="text-black uppercase text-[13px] font-normal">
+//               Country of the Education System
+//             </p>
+//             <p className="font-bold text-[13px]">{certificate.country}</p>
+//           </div>
+//           <div>
+//             <p className="text-black uppercase text-[13px] font-normal">
+//               Awarding Institution
+//             </p>
+//             <p className="font-bold text-[13px]">{certificate.institution}</p>
+//           </div>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Status of the Institution
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.sti}</p>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Type of Qualification
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.qualification}</p>
+//         </div>
+
+//         <div>
+//           <p className="text-black uppercase text-[13px] font-normal">
+//             Duration
+//           </p>
+//           <p className="font-bold text-[13px]">{certificate.duration}</p>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// }
+// Section 1: Dynamic credential data display (matches 4 category rules)
 function Section1({ certificate }) {
+  const { certificateType, verificationType } = certificate;
+
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
-      <div className="relative pt-4 bottom-4 right-[30px]">
-        <CimeaBadge text="Attestato di Verifica" number={1} />
+      <div className="relative pt-4 bottom-4 right-7.5">
+        {verificationType === "Comparability" ? (
+          <CimeaBadge text="Attestato di Comparabilità" number={1} />
+        ) : (
+          <CimeaBadge text="Attestato di Verifica" number={1} />
+        )}
       </div>
 
-      {/* Info Text */}
+      {/* Info Notice */}
       <div className="flex min-h-8 flex-row items-center justify-center bg-gray-100 p-2 rounded-md mb-5 text-[13px] text-black">
         <img src={InfoIcon} alt="Info Icon" className="h-6 w-6 mr-2" />
-
-        <p className="text-[13px] leading-[1.2] font-normal  ">
+        <p className="text-[13px] leading-[1.2] font-normal">
           In this section it is possible to check that the metadata displayed in
           the Statement are the same that CIMEA has saved in its Fast
           Verification system.
         </p>
       </div>
 
-      {/* Dynamic Metadata Grid (pulled from JSON) */}
-      <div className="space-y-4 text-black text-[13px] ">
-        {/* Reference ID (handles space in JSON key: "reference id") */}
+      {/* Dynamic Metadata Fields */}
+      <div className="space-y-4 text-black text-[13px]">
+        {/* Common fields for ALL four combinations */}
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Reference ID
-          </p>
-          <p className="font-bold text-[13px]">{certificate["reference id"]}</p>
+          <p className="uppercase text-[13px] font-normal">Reference ID</p>
+          <p className="font-bold">{certificate.referenceId}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-black uppercase text-[13px] font-normal">
-              Name of the Holder
+            <p className="uppercase text-[13px] font-normal">
+              Name of the holder
             </p>
-            <p className="font-bold text-[13px]">{certificate.studentName}</p>
+            <p className="font-bold">{certificate.holderName}</p>
           </div>
           <div>
-            <p className="text-black uppercase text-[13px] font-normal">
-              Date of Birth
-            </p>
-            <p className="font-bold text-[13px]">{certificate.dateOfBirth}</p>
+            <p className="uppercase text-[13px] font-normal">Date of birth</p>
+            <p className="font-bold">{certificate.dateOfBirth}</p>
           </div>
         </div>
 
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Name of the Qualification
+          <p className="uppercase text-[13px] font-normal">
+            Name of the qualification
           </p>
-          <p className="font-bold text-[13px]">{certificate.course}</p>
+          <p className="font-bold">{certificate.qualificationName}</p>
         </div>
 
-        <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Major / Specialization
-          </p>
-          <p className="font-bold text-[13px]">{certificate.major}</p>
-        </div>
+        {/* Show only for Masters type */}
+        {certificateType === "Masters" && (
+          <div>
+            <p className="uppercase text-[13px] font-normal">
+              Major / Specialization
+            </p>
+            <p className="font-bold">{certificate.majorSpecialization}</p>
+          </div>
+        )}
 
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Awarding Year
-          </p>
-          <p className="font-bold text-[13px]">{certificate.year}</p>
+          <p className="uppercase text-[13px] font-normal">Awarding year</p>
+          <p className="font-bold">{certificate.awardingYear}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <p className="text-black uppercase text-[13px] font-normal">
+            <p className="uppercase text-[13px] font-normal">
               Country of the Education System
             </p>
-            <p className="font-bold text-[13px]">{certificate.country}</p>
+            <p className="font-bold">{certificate.educationCountry}</p>
           </div>
           <div>
-            <p className="text-black uppercase text-[13px] font-normal">
-              Awarding Institution
+            <p className="uppercase text-[13px] font-normal">
+              Awarding institution
             </p>
-            <p className="font-bold text-[13px]">{certificate.institution}</p>
+            <p className="font-bold">{certificate.awardingInstitution}</p>
           </div>
         </div>
 
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Status of the Institution
+          <p className="uppercase text-[13px] font-normal">
+            Status of the institution
           </p>
-          <p className="font-bold text-[13px]">{certificate.sti}</p>
+          <p className="font-bold">{certificate.institutionStatus}</p>
         </div>
 
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Type of Qualification
+          <p className="uppercase text-[13px] font-normal">
+            Teaching institution
           </p>
-          <p className="font-bold text-[13px]">{certificate.qualification}</p>
+          <p className="font-bold">{certificate.teachingInstitution}</p>
         </div>
 
         <div>
-          <p className="text-black uppercase text-[13px] font-normal">
-            Duration
+          <p className="uppercase text-[13px] font-normal">
+            Type of qualification
           </p>
-          <p className="font-bold text-[13px]">{certificate.duration}</p>
+          <p className="font-bold">{certificate.qualificationType}</p>
         </div>
+
+        {/* Show Duration only for Masters */}
+        {certificateType === "Masters" && (
+          <div>
+            <p className="uppercase text-[13px] font-normal">Duration</p>
+            <p className="font-bold">{certificate.duration}</p>
+          </div>
+        )}
+
+        {/* Show these two only for Comparability verification */}
+        {verificationType === "Comparability" && (
+          <>
+            <div>
+              <p className="uppercase text-[13px] font-normal">
+                Classification / Level
+              </p>
+              <p className="font-bold">{certificate.classificationLevel}</p>
+            </div>
+            <div>
+              <p className="uppercase text-[13px] font-normal">
+                Evaluation notes
+              </p>
+              <p className="font-bold">{certificate.evaluationNotes}</p>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -318,7 +450,7 @@ function Section2({ certificate }) {
         }
       `}</style>
 
-      <div className="relative pt-4 bottom-4 right-[30px]">
+      <div className="relative pt-4 bottom-4 right-7.5">
         <CimeaBadge text="Verify your PDF Statement" number={2} />
       </div>
 
@@ -328,7 +460,7 @@ function Section2({ certificate }) {
           <img
             src={InfoIcon}
             alt="Info Icon"
-            className="h-6 w-6 mr-2 flex-shrink-0"
+            className="h-6 w-6 mr-2 shrink-0"
           />
           <div>
             <p>
@@ -386,7 +518,7 @@ function Section2({ certificate }) {
               )}
             </div>
             <button
-              className="bg-black text-white max-h-[25px] px-4 rounded-md text-[13px] font-bold cursor-pointer whitespace-nowrap"
+              className="bg-black text-white max-h-6.25 px-4 rounded-md text-[13px] font-bold cursor-pointer whitespace-nowrap"
               onClick={handleUploadClick}
               type="button"
               disabled={isLoading} // Disable during 3s delay
@@ -401,7 +533,7 @@ function Section2({ certificate }) {
 
         {/* Check Button - Loader Position 2 */}
         <button
-          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block min-w-[40px] flex items-center justify-center gap-2 ${
+          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block min-w-10 items-center justify-center gap-2 ${
             selectedFile && !isLoading
               ? "bg-[#d8f492] text-black cursor-pointer"
               : "bg-[#d8f492] text-black opacity-70 cursor-not-allowed"
@@ -421,7 +553,7 @@ function Section2({ certificate }) {
 
         {/* Verification Result Display - CONDITIONAL RENDERING (no empty space) */}
         {(isLoading || verificationResult) && (
-          <div className=" px-4 pb-2 rounded-md min-h-[60px] flex items-center justify-center">
+          <div className=" px-4 pb-2 rounded-md min-h-15 flex items-center justify-center">
             {isLoading ? (
               // Loader in verification result area (3s minimum)
               <div
@@ -449,7 +581,7 @@ function Section2({ certificate }) {
 function Section3({ certificate }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
-      <div className="relative pt-4 bottom-4 right-[30px]">
+      <div className="relative pt-4 bottom-4 right-7.5">
         <CimeaBadge text="ACIMEA Diplome Chain" number={3} />
       </div>
 
@@ -459,7 +591,7 @@ function Section3({ certificate }) {
           <img
             src={InfoIcon}
             alt="Info Icon"
-            className="h-6 w-6 mr-2 flex-shrink-0"
+            className="h-6 w-6 mr-2 shrink-0"
           />
           <div>
             <p>
@@ -488,7 +620,7 @@ function Section3({ certificate }) {
             Certificate Published At
           </p>
           <p className="font-bold text-black">
-            Certificate published at {certificate.time}
+            Certificate published at {certificate.submittedAt}
           </p>
         </div>
       </div>

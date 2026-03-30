@@ -3,6 +3,7 @@ import "./App.css";
 import Lock from "./assets/Lock.svg";
 import VerifyPage from "./pages/VerifyPage";
 import HomePage from "./pages/Homepage";
+import PDFAnalyzer from "./pages/PDFAnalyzer";
 
 function App() {
   return (
@@ -10,6 +11,7 @@ function App() {
       <div className="flex-1 overflow-y-auto pb-24">
         <Routes>
           <Route path="/verify/:uniqueId" element={<VerifyPage />} />
+          <Route path="/pdf" element={< PDFAnalyzer/>} />
           <Route path="/" element={<HomePage />} />
         </Routes>
       </div>

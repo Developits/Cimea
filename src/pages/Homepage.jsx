@@ -1,44 +1,56 @@
 import { useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import CryptoJS from "crypto-js";
-import { PDFDocument } from "pdf-lib"; // Only standard import
+import { PDFDocument } from "pdf-lib";
 import { saveAs } from "file-saver";
 import certificates from "../data/certificates.json";
 
 const Homepage = () => {
-  // Form state
+  // MAIN FORM STATE
   const [formData, setFormData] = useState({
+    // SELECTION FIELDS (REQUIRED)
+    certificateType: "", // Bachelor / Masters
+    verificationType: "", // Comparability / Verification
+
+    // COMMON & DYNAMIC FIELDS
     referenceId: "",
-    studentName: "",
+    holderName: "",
     dateOfBirth: "",
-    course: "",
-    major: "",
-    year: "",
-    country: "",
-    institution: "",
-    sti: "",
-    qualification: "",
+    qualificationName: "",
+    awardingYear: "",
+    educationCountry: "",
+    awardingInstitution: "",
+    institutionStatus: "",
+    teachingInstitution: "",
+    qualificationType: "",
+    // OPTIONAL FIELDS (SHOWN ONLY IN SPECIFIC FORMS)
+    majorSpecialization: "",
+    classificationLevel: "",
     duration: "",
+    evaluationNotes: "",
+
+    // FIXED FIELDS (ALWAYS REQUIRED)
     key: "",
     pdfFile: null,
   });
 
-  // Error/verification state
+  // STATE
   const [error, setError] = useState("");
+  const [showModal, setShowModal] = useState(false);
+  const [submittedData, setSubmittedData] = useState(null);
 
-  // Basic input handler
+  // INPUT HANDLER
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setError("");
   };
 
-  // PDF upload validation (submission form)
+  // PDF UPLOAD HANDLER
   const handlePdfUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    // Validate PDF type and size (5MB = 5 * 1024 * 1024 = 5242880 bytes)
     if (file.type !== "application/pdf") {
       setError("Error: Only PDF files are allowed!");
       setFormData((prev) => ({ ...prev, pdfFile: null }));
@@ -54,369 +66,319 @@ const Homepage = () => {
     setError("");
   };
 
-  // SHA-256 Hashing Function (core logic)
+  // HASH FUNCTION
   const generateHash = (id, key) => {
     const inputString = `${key}-${id}`;
     return CryptoJS.SHA256(inputString).toString(CryptoJS.enc.Hex);
   };
 
-  // ✅ PDF Processing (Uses pdf-lib's STANDARD setSubject method)
+  // PDF PROCESSING
   const processPdf = async (pdfFile, hashedId) => {
     try {
-      // Read PDF file as ArrayBuffer (browser-compatible)
       const arrayBuffer = await pdfFile.arrayBuffer();
-      // Load PDF with pdf-lib (standard method)
       const pdfDoc = await PDFDocument.load(arrayBuffer);
-
-      // ✅ Use STANDARD metadata field (Subject) to store hashed ID
-      // This is the documented, stable way (no custom metadata hacks)
       pdfDoc.setSubject(hashedId);
+      pdfDoc.setAuthor(formData.holderName);
+      pdfDoc.setTitle(`Certificate_${formData.referenceId}`);
 
-      // Optional: Add other metadata for clarity (as per your reference)
-      pdfDoc.setAuthor(formData.studentName);
-      pdfDoc.setTitle(`Student_${formData.referenceId}`);
-
-      // Save modified PDF (standard method)
       const modifiedPdfBytes = await pdfDoc.save();
-      const modifiedPdfBlob = new Blob([modifiedPdfBytes], {
-        type: "application/pdf",
-      });
+      const modifiedPdfBlob = new Blob([modifiedPdfBytes], { type: "application/pdf" });
 
-      // Download the modified PDF (file-saver)
-      const downloadFileName = `${formData.studentName.replace(
-        /\s+/g,
-        "_"
-      )}_modified.pdf`;
+      const downloadFileName = `${formData.holderName.replace(/\s+/g, "_")}_modified.pdf`;
       saveAs(modifiedPdfBlob, downloadFileName);
-
       return true;
     } catch (err) {
       setError(`PDF Processing Error: ${err.message}`);
-      console.error("Full PDF Error:", err);
+      console.error(err);
       return false;
     }
   };
 
-  // Form submission handler
+  // GET REQUIRED FIELDS BASED ON SELECTION
+  const getRequiredFields = () => {
+    const { certificateType, verificationType } = formData;
+
+    // BASE REQUIRED FIELDS (ALL FORMS)
+    let required = [
+      "certificateType", "verificationType", "referenceId", "holderName",
+      "dateOfBirth", "qualificationName", "awardingYear", "educationCountry",
+      "awardingInstitution", "institutionStatus", "teachingInstitution",
+      "qualificationType", "key", "pdfFile"
+    ];
+
+    // ADD CONDITIONAL REQUIRED FIELDS
+    if (certificateType === "Bachelor") {
+      if (verificationType === "Comparability") {
+        required = [...required, "classificationLevel", "evaluationNotes"];
+      }
+    }
+
+    if (certificateType === "Masters") {
+      required = [...required, "majorSpecialization", "duration"];
+      if (verificationType === "Comparability") {
+        required = [...required, "classificationLevel", "evaluationNotes"];
+      }
+    }
+
+    return required;
+  };
+
+  // FORM SUBMIT
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
-    // Validate all required fields
-    if (!formData.key) {
-      setError("Error: Encryption key is required!");
-      return;
-    }
-    if (!formData.pdfFile) {
-      setError("Error: Please upload a valid PDF file!");
+    // VALIDATE SELECTIONS FIRST
+    if (!formData.certificateType || !formData.verificationType) {
+      setError("Error: Select Certificate Type and Verification Type!");
       return;
     }
 
-    // Validate original required fields
-    const requiredFields = [
-      "referenceId",
-      "studentName",
-      "dateOfBirth",
-      "course",
-      "major",
-      "year",
-      "country",
-      "institution",
-      "sti",
-      "qualification",
-      "duration",
-    ];
-    const emptyFields = requiredFields.filter((field) => !formData[field]);
+    // GET DYNAMIC REQUIRED FIELDS & VALIDATE
+    const requiredFields = getRequiredFields();
+    const emptyFields = requiredFields.filter(field => !formData[field]);
     if (emptyFields.length > 0) {
-      setError(
-        `Error: Please fill all required fields (${emptyFields.join(", ")})!`
-      );
+      setError(`Error: Fill all required fields: ${emptyFields.join(", ")}`);
       return;
     }
 
     try {
-      // 1. Generate unique ID (UUID)
       const uniqueId = uuidv4();
-      // 2. Generate SHA-256 hash (key + id)
       const hashedId = generateHash(uniqueId, formData.key);
-      // 3. Process PDF (add metadata + download)
       const pdfProcessed = await processPdf(formData.pdfFile, hashedId);
 
       if (pdfProcessed) {
-        // 4. Create submission data object (exclude key for security)
+        // BUILD SUBMISSION DATA
         const submissionData = {
           id: uniqueId,
-          hashedId: hashedId,
-          "reference id": formData.referenceId,
-          studentName: formData.studentName,
+          hashedId,
+          certificateType: formData.certificateType,
+          verificationType: formData.verificationType,
+          referenceId: formData.referenceId,
+          holderName: formData.holderName,
           dateOfBirth: formData.dateOfBirth,
-          course: formData.course,
-          major: formData.major,
-          year: formData.year,
-          country: formData.country,
-          institution: formData.institution,
-          sti: formData.sti,
-          qualification: formData.qualification,
-          duration: formData.duration,
-          time: new Date()
-            .toLocaleString("it-IT", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-            .replace(",", ""),
-          pdfFileName: formData.pdfFile.name,
-          pdfSize: formData.pdfFile.size,
+          qualificationName: formData.qualificationName,
+          majorSpecialization: formData.majorSpecialization || "N/A",
+          awardingYear: formData.awardingYear,
+          educationCountry: formData.educationCountry,
+          awardingInstitution: formData.awardingInstitution,
+          institutionStatus: formData.institutionStatus,
+          teachingInstitution: formData.teachingInstitution,
+          qualificationType: formData.qualificationType,
+          classificationLevel: formData.classificationLevel || "N/A",
+          duration: formData.duration || "N/A",
+          evaluationNotes: formData.evaluationNotes || "N/A",
+          submittedAt: new Date().toLocaleString("it-IT", {
+            day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+          }).replace(",", ""),
         };
 
-        // 5. Add submission data to certificates array
+        // SAVE & RESET
+        setSubmittedData(submissionData);
         certificates.push(submissionData);
+        console.log("Submission Data:", submissionData);
 
-        // 6. Log data to console (for reference)
-        console.log("=== Submission Data ===", submissionData);
-
-        // 7. Reset form (optional)
         setFormData({
-          referenceId: "",
-          studentName: "",
-          dateOfBirth: "",
-          course: "",
-          major: "",
-          year: "",
-          country: "",
-          institution: "",
-          sti: "",
-          qualification: "",
-          duration: "",
-          key: "",
-          pdfFile: null,
+          certificateType: "", verificationType: "", referenceId: "", holderName: "",
+          dateOfBirth: "", qualificationName: "", majorSpecialization: "", awardingYear: "",
+          educationCountry: "", awardingInstitution: "", institutionStatus: "",
+          teachingInstitution: "", qualificationType: "", classificationLevel: "",
+          duration: "", evaluationNotes: "", key: "", pdfFile: null
         });
 
-        alert(
-          "✅ Form submitted successfully! Modified PDF downloaded. Check console for data."
-        );
+        setShowModal(true);
       }
     } catch (err) {
       setError(`Submission Error: ${err.message}`);
-      console.error("Submission Error:", err);
+      console.error(err);
     }
   };
 
-  // UI Render
+  // CLOSE MODAL
+  const closeModal = () => {
+    setShowModal(false);
+    setSubmittedData(null);
+  };
+
   return (
     <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-4xl mx-auto">
-        {/* Submission Form Section */}
-        <div className=" bg-gray-50 rounded-lg shadow-md p-6 mb-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            Student Information Form
-          </h2>
+        <div className="bg-gray-50 rounded-lg shadow-md p-6 mb-8">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Certificate Verification System</h2>
 
-          {/* Error Message */}
-          {error && (
-            <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4">
-              {error}
-            </div>
-          )}
+          {error && <div className="bg-red-100 text-red-700 p-3 rounded-md mb-4">{error}</div>}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Original Form Fields (2-column grid) */}
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* MAIN SELECTION DROPDOWNS */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Reference ID
-                </label>
-                <input
-                  type="text"
-                  name="referenceId"
-                  value={formData.referenceId}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Type <span className="text-red-500">*</span></label>
+                <select
+                  name="certificateType"
+                  value={formData.certificateType}
                   onChange={handleChange}
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md"
                   required
-                />
+                >
+                  <option value="">Select Type</option>
+                  <option value="Bachelor">Bachelor</option>
+                  <option value="Masters">Masters</option>
+                </select>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Student Name
-                </label>
-                <input
-                  type="text"
-                  name="studentName"
-                  value={formData.studentName}
+                <label className="block text-sm font-medium text-gray-700 mb-1">Verification Type <span className="text-red-500">*</span></label>
+                <select
+                  name="verificationType"
+                  value={formData.verificationType}
                   onChange={handleChange}
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md"
                   required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Date of Birth (DD/MM/YYYY)
-                </label>
-                <input
-                  type="text"
-                  name="dateOfBirth"
-                  value={formData.dateOfBirth}
-                  onChange={handleChange}
-                  placeholder="15/05/2000"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Course
-                </label>
-                <input
-                  type="text"
-                  name="course"
-                  value={formData.course}
-                  onChange={handleChange}
-                  placeholder="Bachelor of Business Administration"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Major
-                </label>
-                <input
-                  type="text"
-                  name="major"
-                  value={formData.major}
-                  onChange={handleChange}
-                  placeholder="Management Information System"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Year
-                </label>
-                <input
-                  type="text"
-                  name="year"
-                  value={formData.year}
-                  onChange={handleChange}
-                  placeholder="2023"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Country
-                </label>
-                <input
-                  type="text"
-                  name="country"
-                  value={formData.country}
-                  onChange={handleChange}
-                  placeholder="Bangladesh"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Institution
-                </label>
-                <input
-                  type="text"
-                  name="institution"
-                  value={formData.institution}
-                  onChange={handleChange}
-                  placeholder="American International University - Bangladesh"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  STI
-                </label>
-                <input
-                  type="text"
-                  name="sti"
-                  value={formData.sti}
-                  onChange={handleChange}
-                  placeholder="Riconosciuta"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Qualification
-                </label>
-                <input
-                  type="text"
-                  name="qualification"
-                  value={formData.qualification}
-                  onChange={handleChange}
-                  placeholder="Titolo professionalizzante"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Duration
-                </label>
-                <input
-                  type="text"
-                  name="duration"
-                  value={formData.duration}
-                  onChange={handleChange}
-                  placeholder="4 anni"
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
+                >
+                  <option value="">Select Type</option>
+                  <option value="Comparability">Comparability</option>
+                  <option value="Verification">Verification</option>
+                </select>
               </div>
             </div>
 
-            {/* New Fields: Encryption Key + PDF Upload */}
+            {/* DYNAMIC FORM FIELDS (ONLY SHOW IF SELECTIONS MADE) */}
+            {formData.certificateType && formData.verificationType && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                {/* COMMON FIELDS (ALL FORMS) */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Reference ID <span className="text-red-500">*</span></label>
+                  <input type="text" name="referenceId" value={formData.referenceId} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name of the holder <span className="text-red-500">*</span></label>
+                  <input type="text" name="holderName" value={formData.holderName} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Date of birth (DD/MM/YYYY) <span className="text-red-500">*</span></label>
+                  <input type="text" name="dateOfBirth" value={formData.dateOfBirth} onChange={handleChange} placeholder="15/05/2000" className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name of the qualification <span className="text-red-500">*</span></label>
+                  <input type="text" name="qualificationName" value={formData.qualificationName} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                {/* ONLY SHOW FOR MASTERS */}
+                {formData.certificateType === "Masters" && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Major / Specialization <span className="text-red-500">*</span></label>
+                    <input type="text" name="majorSpecialization" value={formData.majorSpecialization} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Awarding year <span className="text-red-500">*</span></label>
+                  <input type="text" name="awardingYear" value={formData.awardingYear} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Country of the Education System <span className="text-red-500">*</span></label>
+                  <input type="text" name="educationCountry" value={formData.educationCountry} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Awarding institution <span className="text-red-500">*</span></label>
+                  <input type="text" name="awardingInstitution" value={formData.awardingInstitution} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Status of the institution <span className="text-red-500">*</span></label>
+                  <input type="text" name="institutionStatus" value={formData.institutionStatus} onChange={handleChange} placeholder="Recognized" className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Teaching institution <span className="text-red-500">*</span></label>
+                  <input type="text" name="teachingInstitution" value={formData.teachingInstitution} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Type of qualification <span className="text-red-500">*</span></label>
+                  <input type="text" name="qualificationType" value={formData.qualificationType} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                </div>
+
+                {/* ONLY SHOW FOR MASTERS */}
+                {formData.certificateType === "Masters" && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Duration <span className="text-red-500">*</span></label>
+                    <input type="text" name="duration" value={formData.duration} onChange={handleChange} placeholder="2 years" className="w-full text-black px-3 py-2 border rounded-md" required />
+                  </div>
+                )}
+
+                {/* ONLY SHOW FOR COMPARABILITY (BOTH BACHELOR + MASTERS) */}
+                {formData.verificationType === "Comparability" && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Classification / Level <span className="text-red-500">*</span></label>
+                      <input type="text" name="classificationLevel" value={formData.classificationLevel} onChange={handleChange} placeholder="First Class" className="w-full text-black px-3 py-2 border rounded-md" required />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Evaluation notes <span className="text-red-500">*</span></label>
+                      <input type="text" name="evaluationNotes" value={formData.evaluationNotes} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* ENCRYPTION KEY + PDF UPLOAD (ALWAYS SHOW) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Encryption Key (for Hashing)
-                </label>
-                <input
-                  type="text"
-                  name="key"
-                  value={formData.key}
-                  onChange={handleChange}
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Encryption Key <span className="text-red-500">*</span></label>
+                <input type="text" name="key" value={formData.key} onChange={handleChange} className="w-full text-black px-3 py-2 border rounded-md" required />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Upload PDF (max 5MB)
-                </label>
-                <input
-                  type="file"
-                  accept=".pdf"
-                  onChange={handlePdfUpload}
-                  className="w-full text-black px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Upload PDF (max 5MB) <span className="text-red-500">*</span></label>
+                <input type="file" accept=".pdf" onChange={handlePdfUpload} className="w-full text-black px-3 py-2 border rounded-md" required />
               </div>
             </div>
 
-            {/* Submit Button */}
+            {/* SUBMIT BUTTON */}
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+              className="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 transition-colors"
             >
               Submit & Download Modified PDF
             </button>
           </form>
         </div>
       </div>
+
+      {/* SUCCESS MODAL WITH FULL SUBMISSION DATA */}
+      {showModal && submittedData && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-bold text-green-600">✅ Submission Successful!</h3>
+            </div>
+                   <div className="relative bg-gray-100 p-4 rounded-md overflow-x-auto">
+        <pre className="text-sm text-gray-800 whitespace-pre-wrap">
+          {JSON.stringify(submittedData, null, 2)}
+        </pre>
+        <button
+          onClick={() => navigator.clipboard.writeText(JSON.stringify(submittedData, null, 2))}
+          className="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-1 rounded hover:bg-blue-700"
+        >
+          Copy
+        </button>
+      </div>
+            <div className="mt-6 text-right">
+              <button onClick={closeModal} className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
