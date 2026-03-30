@@ -1,7 +1,11 @@
 import { useState } from "react";
 import { PDFDocument } from "pdf-lib";
+import { useNavigate } from "react-router-dom";
 
 const Homepage = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const navigate = useNavigate();
+
   // MAIN FORM STATE
   const [formData, setFormData] = useState({
     certificateType: "",
@@ -168,7 +172,21 @@ const Homepage = () => {
   };
 
   return (
-    <div className="min-h-screen p-4 md:p-8">
+    <div className="min-h-screen p-4 md:p-8 relative">
+      {/* Logout Button - Top Right */}
+      {isLoggedIn && (
+        <div className="absolute top-4 right-4 z-50">
+          <button
+            onClick={() => {
+              setIsLoggedIn(false);
+              navigate("/login");
+            }}
+            className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm font-medium"
+          >
+            Logout
+          </button>
+        </div>
+      )}
       <div className="max-w-4xl mx-auto">
         <div className="bg-gray-50 rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">

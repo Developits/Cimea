@@ -68,7 +68,7 @@ export async function onRequest(context) {
         success: true,
         id,
         hashedId,
-        verifyUrl: `https://cimea.pages.dev/#/verify/${id}`,
+        verifyUrl: `https://mywallet.cimea-deplome.it/#/verify/${id}`,
       }),
       {
         headers: {
