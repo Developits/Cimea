@@ -1,4 +1,4 @@
-import { compare } from "https://esm.sh/bcryptjs";
+import { compareSync } from "bcrypt-edge";
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -17,7 +17,8 @@ export async function onRequest(context) {
     return new Response("Invalid username", { status: 401 });
   }
 
-  const isValid = await compare(password, user.password);
+  // 🔐 compare password
+  const isValid = compareSync(password, user.password);
 
   if (!isValid) {
     return new Response("Invalid password", { status: 401 });
