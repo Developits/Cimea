@@ -1,4 +1,13 @@
-import { compareSync } from "bcrypt-edge";
+async function hashPassword(password) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -17,10 +26,9 @@ export async function onRequest(context) {
     return new Response("Invalid username", { status: 401 });
   }
 
-  // 🔐 compare password
-  const isValid = compareSync(password, user.password);
+  const hashedInput = await hashPassword(password);
 
-  if (!isValid) {
+  if (hashedInput !== user.password) {
     return new Response("Invalid password", { status: 401 });
   }
 
