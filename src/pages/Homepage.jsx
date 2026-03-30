@@ -3,7 +3,7 @@ import { PDFDocument } from "pdf-lib";
 import { useNavigate } from "react-router-dom";
 
 const Homepage = () => {
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("admin"));
   const navigate = useNavigate();
 
   // MAIN FORM STATE
@@ -178,8 +178,10 @@ const Homepage = () => {
         <div className="absolute top-4 right-4 z-50">
           <button
             onClick={() => {
+              // THIS IS THE FIX: Remove login status
+              localStorage.removeItem("admin");
               setIsLoggedIn(false);
-              navigate("/login");
+              navigate("/login", { replace: true });
             }}
             className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm font-medium"
           >
@@ -187,6 +189,7 @@ const Homepage = () => {
           </button>
         </div>
       )}
+
       <div className="max-w-4xl mx-auto">
         <div className="bg-gray-50 rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
@@ -489,7 +492,7 @@ const Homepage = () => {
 
       {showModal && submittedData && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-6">
+          <div className="bg-white max-w-4xl mx-auto rounded-lg shadow-xl w-full p-6">
             <h3 className="text-xl font-bold text-green-600 text-center mb-4">
               ✅ Submission Successful
             </h3>
