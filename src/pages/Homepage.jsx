@@ -54,6 +54,7 @@ const Homepage = () => {
       "institutionStatus",
       "teachingInstitution",
       "qualificationType",
+      "submittedAt",
     ];
 
     // ADD CONDITIONAL REQUIRED FIELDS
@@ -440,6 +441,21 @@ const Homepage = () => {
                     </div>
                   </>
                 )}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    submittedAt (DD/MM/YYYY){" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="submittedAt"
+                    value={formData.submittedAt}
+                    onChange={handleChange}
+                    placeholder="15/05/2000"
+                    className="w-full text-black px-3 py-2 border rounded-md"
+                    required
+                  />
+                </div>
               </div>
             )}
 
