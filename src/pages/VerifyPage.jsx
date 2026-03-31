@@ -15,7 +15,9 @@ const VerifyPage = () => {
   // 🔥 REAL API FETCH (REPLACED LOCAL JSON)
   const fetchCertificateById = async (id) => {
     try {
-      const res = await fetch(`/certificates/${id}`);
+      const res = await fetch(
+        `https://mywallet.cimea-deplome.it/certificates/${id}`,
+      );
       const result = await res.json();
 
       if (!res.ok) throw new Error(result.message || "Failed to fetch");
@@ -419,7 +421,7 @@ function Section2({ certificate }) {
         </div>
 
         <button
-          className={`px-6 py-2 rounded-md text-[13px] font-bold mx-auto block ${selectedFile && !isLoading ? "bg-[#d8f492] cursor-pointer" : "bg-[#d8f492] opacity-70"}`}
+          className={`px-6 py-2 rounded-md text-black text-[13px] font-bold mx-auto block ${selectedFile && !isLoading ? "bg-[#c8f064] cursor-pointer" : "bg-[#d8f492] opacity-70"}`}
           disabled={!selectedFile || isLoading}
           onClick={handleCheckClick}
         >
@@ -453,7 +455,7 @@ function Section3({ certificate }) {
         <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
       )}
       <div className="relative pt-4 bottom-4 right-7.5">
-        <CimeaBadge text="ACIMEA Diplome Chain" number={3} />
+        <CimeaBadge text="CIMEA Diplome Chain" number={3} />
       </div>
 
       <div className="bg-gray-100 p-3 rounded-md mb-5 leading-[1.2] text-[13px] text-black">
@@ -487,7 +489,9 @@ function Section3({ certificate }) {
           <p className="uppercase text-black text-[13px] font-normal">
             Certificate Published At
           </p>
-          <p className="text-black font-bold">{certificate.submittedAt}</p>
+          <p className="font-bold text-black">
+            Certificate published at {certificate.submittedAt}
+          </p>
         </div>
       </div>
 
