@@ -43,7 +43,6 @@ const Homepage = () => {
   const getRequiredFields = () => {
     const { certificateType, verificationType } = formData;
 
-    // BASE REQUIRED FIELDS (ALL FORMS)
     let required = [
       "certificateType",
       "verificationType",
@@ -55,23 +54,23 @@ const Homepage = () => {
       "educationCountry",
       "awardingInstitution",
       "institutionStatus",
-      "teachingInstitution",
       "qualificationType",
       "submittedAt",
     ];
 
-    // ADD CONDITIONAL REQUIRED FIELDS
+    // Only Bachelor needs teachingInstitution
     if (certificateType === "Bachelor") {
-      if (verificationType === "Comparability") {
-        required = [...required, "classificationLevel", "evaluationNotes"];
-      }
+      required.push("teachingInstitution");
     }
 
+    // Only Masters needs these
     if (certificateType === "Masters") {
-      required = [...required, "majorSpecialization", "duration"];
-      if (verificationType === "Comparability") {
-        required = [...required, "classificationLevel", "evaluationNotes"];
-      }
+      required.push("majorSpecialization", "duration");
+    }
+
+    // ONLY Comparability needs these (BOTH Bachelor + Masters)
+    if (verificationType === "Comparability") {
+      required.push("classificationLevel", "evaluationNotes");
     }
 
     return required;
@@ -110,7 +109,7 @@ const Homepage = () => {
         educationCountry: formData.educationCountry,
         awardingInstitution: formData.awardingInstitution,
         institutionStatus: formData.institutionStatus,
-        teachingInstitution: formData.teachingInstitution,
+        teachingInstitution: formData.teachingInstitution || "N/A",
         qualificationType: formData.qualificationType,
         classificationLevel: formData.classificationLevel || "N/A",
         duration: formData.duration || "N/A",
