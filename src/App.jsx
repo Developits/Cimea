@@ -9,10 +9,8 @@ import CookieConsent from "./components/CookieConsent";
 
 function App() {
   return (
-    // PARENT LAYOUT FIX: min-h-screen + flex flex-col (critical)
     <div className="flex flex-col min-h-screen">
-      {/* CONTENT AREA: flex-1 + NO pb-24 + safe padding for fixed footer */}
-      <div className="flex-1 overflow-y-auto pb-16">
+      <div className="flex-1 overflow-y-auto pb-24">
         <Routes>
           {/* 🔓 PUBLIC */}
           <Route path="/verify/:uniqueId" element={<VerifyPage />} />

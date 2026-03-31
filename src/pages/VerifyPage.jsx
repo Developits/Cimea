@@ -38,11 +38,24 @@ const VerifyPage = () => {
   }, [uniqueId]);
 
   // LOADING STATE
+  // LOADING STATE (REPLACE OLD CODE WITH THIS)
   if (loading) {
     return (
-      <div className="mx-12 flex items-center justify-center min-h-screen">
-        <div className="bg-white rounded-xl border border-black p-8 max-w-lg text-center">
-          <h2 className="text-xl font-bold">Loading Certificate...</h2>
+      <div className="mx-12 pt-12">
+        <div className="flex flex-col lg:flex-row gap-6 pt-12 w-full">
+          <div className="flex-1 w-full">
+            <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black flex items-center justify-center min-h-125">
+              <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+            </div>
+          </div>
+          <div className="flex-1 w-full flex flex-col gap-6">
+            <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black flex items-center justify-center min-h-75">
+              <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+            </div>
+            <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black flex items-center justify-center min-h-75">
+              <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -116,6 +129,9 @@ function Section1({ certificate }) {
 
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
+      {!certificate && (
+        <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+      )}
       <div className="relative pt-4 bottom-4 right-7.5">
         {verificationType === "Comparability" ? (
           <CimeaBadge text="Attestato di Comparabilità" number={1} />
@@ -329,6 +345,9 @@ function Section2({ certificate }) {
           }
         }
       `}</style>
+      {!certificate && (
+        <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+      )}
       <div className="relative pt-4 bottom-4 right-7.5">
         <CimeaBadge text="Verify your PDF Statement" number={2} />
       </div>
@@ -430,6 +449,9 @@ function Section2({ certificate }) {
 function Section3({ certificate }) {
   return (
     <div className="bg-white rounded-lg shadow-md p-5 border border-solid border-black">
+      {!certificate && (
+        <span className="loading loading-spinner loading-xl text-[#BBF451]"></span>
+      )}
       <div className="relative pt-4 bottom-4 right-7.5">
         <CimeaBadge text="ACIMEA Diplome Chain" number={3} />
       </div>
