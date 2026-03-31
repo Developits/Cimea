@@ -53,7 +53,7 @@ export default function Login() {
 
   return (
     // Full viewport height, no scroll, gradient background
-    <div className="h-screen flex flex-col bg-linear-to-r from-[#e2ebe9] to-[#e5d8e9]">
+    <div className="min-h-screen flex flex-col bg-linear-to-r from-[#e2ebe9] to-[#e5d8e9]">
       {/* Centered login card */}
       <div className="grow flex items-center justify-center px-4">
         <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
