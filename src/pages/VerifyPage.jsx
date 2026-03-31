@@ -213,12 +213,14 @@ function Section1({ certificate }) {
           <p className="font-bold">{certificate.institutionStatus}</p>
         </div>
 
-        <div>
-          <p className="uppercase text-[13px] font-normal">
-            Teaching institution
-          </p>
-          <p className="font-bold">{certificate.teachingInstitution}</p>
-        </div>
+        {certificateType === "Bachelor" && (
+          <div>
+            <p className="uppercase text-[13px] font-normal">
+              Teaching institution
+            </p>
+            <p className="font-bold">{certificate.teachingInstitution}</p>
+          </div>
+        )}
 
         <div>
           <p className="uppercase text-[13px] font-normal">
@@ -364,7 +366,10 @@ function Section2({ certificate }) {
           <div>
             <p>
               In this section it is possible to proceed with the manual
-              verification of the PDF Statement.
+              verification of the PDF Statement, by inserting it in the field
+              below. The Fast Verification system will check that the metadata
+              are correct and identical to the Statement issued by CIMEA in the
+              first place.
             </p>
             <p className="mt-2">
               Please note that here it is possible to insert only the original
@@ -468,11 +473,13 @@ function Section3({ certificate }) {
           <div>
             <p>
               This section provides access to the Certification Authority that
-              issued the Statement.
+              issued the Statement and indicates the date on which the original
+              Statement was published on the blockchain.
             </p>
             <p className="mt-2">
-              By using the button below, it is possible to view the transaction
-              hash within the CIMEA Diplome Chain.
+              Furthermore, by using the button below, it is possible to view the
+              transaction hash within the CIMEA Diplome Chain, serving as proof
+              of the uniqueness of the Statement.
             </p>
           </div>
         </div>

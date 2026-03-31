@@ -380,19 +380,23 @@ const Homepage = () => {
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Teaching institution <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="teachingInstitution"
-                    value={formData.teachingInstitution}
-                    onChange={handleChange}
-                    className="w-full text-black px-3 py-2 border rounded-md"
-                    required
-                  />
-                </div>
+                {/* ONLY SHOW FOR BACHELOR */}
+                {formData.certificateType === "Bachelor" && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Teaching institution{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="teachingInstitution"
+                      value={formData.teachingInstitution}
+                      onChange={handleChange}
+                      className="w-full text-black px-3 py-2 border rounded-md"
+                      required
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
